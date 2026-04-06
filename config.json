@@ -1,0 +1,22 @@
+{
+  "camera_source": 0,
+  "fps": 10,
+  "frame_width": 640,
+  "frame_height": 480,
+  "detection_confidence": 0.5,
+  "face_similarity_threshold": 0.80,
+  "loitering_timeout_seconds": 60,
+  "motion_score_threshold": 70,
+  "stale_track_timeout_seconds": 5,
+  "heatmap_save_interval_frames": 100,
+  "low_light_brightness_threshold": 80,
+  "restricted_zones": [
+    {"name": "Server Room",      "polygon": [[100,100],[200,100],[200,200],[100,200]]},
+    {"name": "Weapons Storage",  "polygon": [[400,300],[500,300],[500,400],[400,400]]}
+  ],
+  "database_path": "database/surveillance.db",
+  "encodings_path": "encodings.json",
+  "known_persons_folder": "known_persons/",
+  "heatmap_output_folder": "output/heatmaps/",
+  "flask_port": 5000
+}

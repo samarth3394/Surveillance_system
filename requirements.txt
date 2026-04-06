@@ -1,0 +1,30 @@
+# === requirements.txt ===
+# Intelligent Defence Surveillance System — Python dependencies
+# Install with: pip install -r requirements.txt
+
+# Core AI / Computer Vision
+ultralytics==8.2.18          # YOLOv8 object detection
+opencv-python==4.9.0.80      # Video capture, image processing, optical flow
+numpy==1.26.4                # Numerical operations, array math
+
+# Face Recognition
+deepface==0.0.93             # Face embedding generation + comparison
+mtcnn==0.1.1                 # Multi-task Cascaded CNN face detector
+tf-keras==2.16.0             # Required Keras backend for DeepFace
+
+# Web Dashboard
+flask==3.0.3                 # REST API + MJPEG video streaming server
+
+# Data / Storage
+pandas==2.2.2                # DataFrame helpers for alert queries
+# sqlite3 is part of Python standard library — no pip install needed
+
+# Alerts / UI
+pygame==2.5.2                # Sound alerts (beep / alarm)
+colorama==0.4.6              # Coloured terminal output
+
+# Utilities
+Pillow==10.3.0               # Image I/O used by DeepFace internally
+requests==2.32.3             # HTTP utility (used by ultralytics auto-download)
+tqdm==4.66.4                 # Progress bars during model/face loading
+scipy==1.13.0                # Cosine similarity for face matching

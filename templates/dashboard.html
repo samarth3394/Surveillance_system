@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!-- === templates/dashboard.html === -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intelligent Defence Surveillance System</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       TOP NAV BAR
+  ══════════════════════════════════════════════════════════════════════ -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="shield">🛡</span>
+      <span>Intelligent Defence Surveillance System</span>
+    </div>
+    <div class="nav-status">
+      <span class="status-dot live"></span>
+      <span id="uptime-label">LIVE — 00:00:00</span>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       STAT CARDS
+  ══════════════════════════════════════════════════════════════════════ -->
+  <section class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value" id="stat-total">—</div>
+      <div class="stat-label">Total Alerts Today</div>
+    </div>
+    <div class="stat-card danger">
+      <div class="stat-value" id="stat-high">—</div>
+      <div class="stat-label">HIGH Alerts</div>
+    </div>
+    <div class="stat-card warning">
+      <div class="stat-value" id="stat-medium">—</div>
+      <div class="stat-label">MEDIUM Alerts</div>
+    </div>
+    <div class="stat-card info">
+      <div class="stat-value" id="stat-unknown">—</div>
+      <div class="stat-label">Unknown Persons</div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       MAIN CONTENT — VIDEO + ALERTS TABLE
+  ══════════════════════════════════════════════════════════════════════ -->
+  <main class="main-content">
+
+    <!-- Live video feed -->
+    <section class="video-panel">
+      <div class="panel-header">📹 Live Camera Feed</div>
+      <div class="video-wrapper">
+        <img
+          id="video-stream"
+          src="/video_feed"
+          alt="Live video stream"
+          onerror="this.src='/static/no_signal.png'"
+        />
+        <div class="video-overlay-badge" id="threat-badge">THREAT: —</div>
+      </div>
+    </section>
+
+    <!-- Alerts log table -->
+    <section class="alerts-panel">
+      <div class="panel-header">
+        ⚠ Recent Alerts
+        <span class="refresh-hint">auto-refresh 5 s</span>
+      </div>
+      <div class="table-wrapper">
+        <table class="alerts-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Time</th>
+              <th>Level</th>
+              <th>Score</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody id="alerts-tbody">
+            <tr><td colspan="5" class="empty-row">Loading alerts…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════════════════════════════════════════════════════════════
+       JAVASCRIPT — auto-refresh stats + alerts every 5 seconds
+  ══════════════════════════════════════════════════════════════════════ -->
+  <script>
+    /* ── Fetch stats ──────────────────────────────────────────────────── */
+    async function fetchStats() {
+      try {
+        const resp = await fetch('/api/stats');
+        if (!resp.ok) return;
+        const data = await resp.json();
+
+        document.getElementById('stat-total').textContent   = data.total      ?? '—';
+        document.getElementById('stat-high').textContent    = data.high_count  ?? '—';
+        document.getElementById('stat-medium').textContent  = data.medium_count ?? '—';
+        document.getElementById('stat-unknown').textContent = data.unknown_persons ?? '—';
+        document.getElementById('uptime-label').textContent = `LIVE — ${data.uptime ?? '00:00:00'}`;
+      } catch (e) {
+        console.warn('Stats fetch error:', e);
+      }
+    }
+
+    /* ── Fetch alerts ─────────────────────────────────────────────────── */
+    async function fetchAlerts() {
+      try {
+        const resp = await fetch('/api/alerts');
+        if (!resp.ok) return;
+        const alerts = await resp.json();
+
+        const tbody = document.getElementById('alerts-tbody');
+        if (!alerts || alerts.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="empty-row">No alerts yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = alerts.map(a => {
+          const levelClass = {HIGH:'badge-high', MEDIUM:'badge-medium', LOW:'badge-low'}[a.threat_level] || '';
+          const reasons = (a.reasons || '—').replace(/\|/g, '<br>');
+          return `
+            <tr>
+              <td>${a.id}</td>
+              <td class="mono">${a.timestamp}</td>
+              <td><span class="badge ${levelClass}">${a.threat_level}</span></td>
+              <td>${a.threat_score}</td>
+              <td class="reason-cell">${reasons}</td>
+            </tr>`;
+        }).join('');
+
+        /* Update threat badge from most recent alert */
+        const latest = alerts[0];
+        const badge  = document.getElementById('threat-badge');
+        badge.textContent = `THREAT: ${latest.threat_level}  [${latest.threat_score}/100]`;
+        badge.className   = 'video-overlay-badge badge-live-' + latest.threat_level.toLowerCase();
+
+      } catch (e) {
+        console.warn('Alerts fetch error:', e);
+      }
+    }
+
+    /* ── Auto-refresh loop ────────────────────────────────────────────── */
+    function startAutoRefresh() {
+      fetchStats();
+      fetchAlerts();
+      setInterval(() => {
+        fetchStats();
+        fetchAlerts();
+      }, 5000);
+    }
+
+    document.addEventListener('DOMContentLoaded', startAutoRefresh);
+  </script>
+
+</body>
+</html>
